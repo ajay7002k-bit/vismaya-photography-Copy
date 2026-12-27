@@ -1,28 +1,30 @@
-VISMAYA PHOTOGRAPHY — FINAL CLOUDFLARE PAGES PACKAGE
+VISMAYA PHOTOGRAPHY — CLOUDFLARE PAGES CMS UPDATE
 
-Included:
-- index.html: dark editorial homepage with five dedicated services
-- explore.html: separate portfolio page with category filters
-- assets/vismaya-logo.webp: cropped supplied Vismaya camera logo
-- admin.html + admin.js: private admin sign-in and content editor at /admin
-- functions/api: Cloudflare Pages Functions for login, logout, content and R2 photo API
-- functions/media/[key].js: private R2 object delivery through the website domain
-- Admin photo manager: multi-image upload, category assignment and deletion
-- Admin section editor: homepage, about, services and contact copy
-- schema.sql: D1 database schema and initial content
+This package includes:
+- Private /admin dashboard
+- Existing D1-backed website copy and wedding package editing
+- Existing R2-backed portfolio photo upload, edit and delete
+- New website section manager:
+  * Drag and drop built-in sections to reorder the homepage
+  * Hide/show built-in sections
+  * Add custom text sections
+  * Delete custom sections
+  * Save the section layout to Cloudflare D1
+- Public pages read saved content automatically; normal content edits do not require GitHub commits.
 
-DEPLOY TO CLOUDFLARE PAGES
-1. Create/open a Cloudflare Pages project. Upload the contents of this folder, not the ZIP itself, using Direct Upload.
-2. Important: Pages Functions need a Git-integrated Pages project or Wrangler deployment to deploy the /functions directory. For the complete admin/API, connect this folder to a GitHub repository and deploy with Cloudflare Pages (build command: leave blank; output directory: .). Direct Upload alone does not deploy Functions.
-3. In Cloudflare dashboard > Workers & Pages > D1, create a database named vismaya-content.
-4. Open the D1 database > Console and execute the full schema.sql file.
-5. In Pages project > Settings > Bindings, add D1 binding DB → vismaya-content and R2 binding MEDIA → vismaya-media. The repository wrangler.toml also contains these bindings; verify the database ID matches your D1 database.
-6. In Pages project > Settings > Variables and Secrets, add ADMIN_PASSWORD (choose a strong unique password) and ADMIN_SESSION_SECRET (a long random secret, at least 32 characters). Save and redeploy.
-7. Visit https://YOUR-DOMAIN/admin to sign in, edit homepage/about/services/contact sections, and upload or delete portfolio photos. Uploaded images are stored in R2 and listed in D1.
+DEPLOYMENT
+1. Replace the files in the GitHub repository with the contents of this ZIP.
+2. Keep the existing Cloudflare Pages project connected to that repository.
+3. Confirm Pages settings still include:
+   - D1 binding: DB -> vismaya-content
+   - R2 binding: MEDIA -> vismaya-media
+   - Secret: ADMIN_SESSION_SECRET
+   - Secret: ADMIN_PASSWORD
+4. Commit the update. Cloudflare Pages will deploy it.
+5. Open /admin, sign in, reorder/hide/show/add sections, then click SAVE WEBSITE CHANGES.
+6. Test the public homepage in a private/incognito tab.
 
-SECURITY / CONFIGURATION
-- Do not put admin passwords in HTML or JavaScript.
-- Admin uses a signed, HttpOnly, Secure, SameSite=Strict cookie with an 8-hour expiry.
-- Replace sample Unsplash photos with Vismaya's own portfolio images and licensed video links.
-- Add the real WhatsApp number, Instagram username and email in /admin.
-- The current portfolio items are sample content and should be replaced before launch.
+IMPORTANT
+- A code/design feature change still requires one deployment.
+- Everyday content, package, gallery, and section-layout changes are saved to D1/R2 and do not require GitHub edits.
+- Back up the D1 database before major changes.

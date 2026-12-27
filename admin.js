@@ -2,6 +2,7 @@ const loginPanel=document.getElementById('login-panel');
 const editor=document.getElementById('editor-panel');
 const loginForm=document.getElementById('login-form');
 const contentForm=document.getElementById('content-form');
+let sectionManager=[];
 async function api(url,options={}){
   const headers={...(options.headers||{})};
   if(options.body && !(options.body instanceof FormData)) headers['Content-Type']='application/json';
@@ -11,6 +12,7 @@ async function api(url,options={}){
   return data;
 }
 function showEditor(data){
+  sectionManager=Array.isArray(data.sectionManager)?data.sectionManager:defaultSections();renderSectionManager();
   loginPanel.classList.add('admin-hidden');editor.classList.remove('admin-hidden');
   for(const [key,value] of Object.entries(data)){const field=contentForm.elements.namedItem(key);if(field)field.value=value||'';}
   loadMedia();
@@ -24,7 +26,8 @@ loginForm.addEventListener('submit',async event=>{
 contentForm.addEventListener('submit',async event=>{
   event.preventDefault();const status=document.getElementById('save-status');status.textContent='Saving…';
   const data=Object.fromEntries(new FormData(contentForm).entries());
-  try{await api('/api/content',{method:'PUT',body:JSON.stringify(data)});status.textContent='Saved successfully. Refresh your website to see the changes.';}
+  data.sectionManager=sectionManager;
+  try{await api('/api/content',{method:'PUT',body:JSON.stringify(data)});status.textContent='Saved successfully. Your live website will show the updates automatically.';}
   catch(error){status.textContent=error.message;}
 });
 document.getElementById('logout').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST'});}finally{location.reload();}});
@@ -62,3 +65,53 @@ mediaList.addEventListener('click',async event=>{
   catch(error){button.disabled=false;button.textContent='DELETE';alert(error.message);}
 });
 check();
+
+function defaultSections(){return [
+ {id:'hero',label:'Homepage hero',visible:true},{id:'about',label:'About / introduction',visible:true},
+ {id:'work',label:'Portfolio journal',visible:true},{id:'quote',label:'Quote band',visible:true},
+ {id:'services',label:'Services',visible:true},{id:'packages',label:'Wedding packages',visible:true},
+ {id:'contact',label:'Contact',visible:true}
+];}
+const sectionList=document.getElementById('section-list');
+function renderSectionManager(){
+ if(!sectionList)return;
+ sectionList.innerHTML=sectionManager.map((item,index)=>`<div class="section-manager-item" draggable="true" data-index="${index}" data-id="${escapeHtml(item.id)}">
+  <span class="section-drag" aria-label="Drag to reorder">⠿</span>
+  <div><strong>${escapeHtml(item.label)}</strong><small>${item.id.startsWith('custom-')?'CUSTOM SECTION':'BUILT-IN SECTION'} · ${item.visible?'VISIBLE':'HIDDEN'}</small></div>
+  <button type="button" class="section-toggle" data-index="${index}">${item.visible?'HIDE':'SHOW'}</button>
+  ${item.id.startsWith('custom-')?`<button type="button" class="section-remove" data-index="${index}">DELETE</button>`:''}
+ </div>`).join('');
+}
+document.getElementById('add-section')?.addEventListener('click',()=>{
+ const title=document.getElementById('new-section-title').value.trim();
+ const body=document.getElementById('new-section-body').value.trim();
+ const status=document.getElementById('section-status');
+ if(!title||!body){status.textContent='Enter both a section title and its content.';return;}
+ if(sectionManager.length>=20){status.textContent='You can manage up to 20 sections.';return;}
+ const id='custom-'+title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)+'-'+Date.now().toString(36);
+ sectionManager.push({id,label:title,title,body,visible:true});
+ document.getElementById('new-section-title').value='';
+ document.getElementById('new-section-body').value='';
+ status.textContent='Section added. Click Save Website Changes to publish it.';
+ renderSectionManager();
+});
+sectionList?.addEventListener('click',event=>{
+ const toggle=event.target.closest('.section-toggle');
+ const remove=event.target.closest('.section-remove');
+ if(toggle){const item=sectionManager[Number(toggle.dataset.index)];item.visible=!item.visible;renderSectionManager();}
+ if(remove){const item=sectionManager[Number(remove.dataset.index)];if(confirm(`Delete the "${item.label}" section?`)){sectionManager.splice(Number(remove.dataset.index),1);renderSectionManager();}}
+});
+let draggedSection=null;
+sectionList?.addEventListener('dragstart',event=>{
+ const item=event.target.closest('.section-manager-item');if(!item)return;
+ draggedSection=Number(item.dataset.index);item.classList.add('dragging');event.dataTransfer.effectAllowed='move';
+});
+sectionList?.addEventListener('dragover',event=>{
+ event.preventDefault();const target=event.target.closest('.section-manager-item');if(target)target.classList.add('drag-over');
+});
+sectionList?.addEventListener('dragleave',event=>event.target.closest('.section-manager-item')?.classList.remove('drag-over'));
+sectionList?.addEventListener('drop',event=>{
+ event.preventDefault();const target=event.target.closest('.section-manager-item');if(!target||draggedSection===null)return;
+ const to=Number(target.dataset.index);const [moved]=sectionManager.splice(draggedSection,1);sectionManager.splice(to,0,moved);draggedSection=null;renderSectionManager();
+});
+sectionList?.addEventListener('dragend',()=>{draggedSection=null;sectionList.querySelectorAll('.dragging,.drag-over').forEach(el=>el.classList.remove('dragging','drag-over'));});

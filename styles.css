@@ -10,3 +10,26 @@
 /* Admin photo manager */
 .admin-field select{width:100%;background:#111110;color:#eeeae2;border:1px solid #48443e;padding:13px;font:13px 'DM Sans';border-radius:0}.admin-field input[type=file]{padding:12px}.media-manager{margin-top:30px}.media-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:24px}.media-item{border:1px solid #383631;background:#111110;min-width:0}.media-item>img{display:block;width:100%;height:165px;object-fit:cover}.media-item-info{display:flex;flex-direction:column;gap:8px;padding:12px}.media-item-info strong{font-size:12px;overflow-wrap:anywhere}.media-item-info span{font-size:10px;color:#c28a70;text-transform:uppercase;letter-spacing:1px}.media-delete{align-self:flex-start;padding:9px 12px;font-size:9px}.media-delete:disabled{opacity:.6;cursor:wait}.admin-field input[type=file]::file-selector-button{background:#c28a70;color:#171513;border:0;padding:8px 11px;margin-right:12px;font-weight:700;cursor:pointer}#hero-title{white-space:pre-line}
 .media-item-actions{display:flex;gap:7px;flex-wrap:wrap}.media-item-actions .admin-btn{padding:8px 10px}
+
+
+/* Wedding package cards */
+.wedding-packages{background:#20201e;border-top:1px solid var(--line)}.packages-heading{display:grid;grid-template-columns:1fr .65fr;gap:10%;align-items:end;margin:38px 0 58px}.packages-heading .eyebrow{margin-bottom:22px}.packages-heading>p{font-size:12px;line-height:1.9;color:var(--muted);max-width:340px}.package-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}.package-card{display:flex;flex-direction:column;min-width:0;background:#151514;border:1px solid #403c36;padding:24px 21px}.package-featured{border-color:var(--accent);background:#211d1a}.package-top{display:flex;flex-direction:column;gap:16px;padding-bottom:23px;border-bottom:1px solid var(--line)}.package-top span{font-size:9px;letter-spacing:1.8px;color:var(--accent);font-weight:700}.package-top strong{font:700 10px 'Inter',sans-serif;letter-spacing:1.1px;color:var(--ink)}.package-group{padding:19px 0;border-bottom:1px solid var(--line)}.package-group h3{font:500 19px 'Playfair Display';margin:0 0 12px}.package-group ul{list-style:none;margin:0;padding:0}.package-group li{font-size:11px;line-height:1.7;color:#c4beb4;padding:3px 0 3px 14px;position:relative}.package-group li:before{content:'—';position:absolute;left:0;color:var(--accent)}.package-note{font-size:10px;line-height:1.7;color:var(--muted);margin:10px 0 0}.package-enquire{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:22px;font-size:8px;font-weight:700;letter-spacing:1.3px;color:#d9b39e}.package-enquire:hover{color:#fff}.packages-footnote{font-size:10px;line-height:1.7;color:var(--muted);margin:24px 0 0}.admin-card h2{font:500 28px 'Playfair Display';letter-spacing:-.5px;margin:0 0 12px}
+@media(max-width:900px){.package-grid{grid-template-columns:1fr 1fr}.package-card:last-child{grid-column:1/-1}.packages-heading{grid-template-columns:1fr;gap:15px}}
+@media(max-width:600px){.package-grid{grid-template-columns:1fr}.package-card:last-child{grid-column:auto}.package-card{padding:23px 19px}.package-top strong{font-size:10px}.packages-heading{margin-bottom:35px}}
+
+/* Admin section manager */
+.section-manager-list{display:grid;gap:10px;margin:18px 0}
+.section-manager-item{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;padding:14px;border:1px solid #3a3935;background:#151514}
+.section-manager-item.dragging{opacity:.45;border-color:#c99578}
+.section-manager-item.drag-over{outline:2px dashed #c99578;outline-offset:2px}
+.section-drag{cursor:grab;color:#c99578;font-size:20px;user-select:none}
+.section-manager-item strong{display:block;font-size:13px;letter-spacing:.04em}
+.section-manager-item small{color:#aaa;font-size:11px}
+.section-manager-item button{background:transparent;border:1px solid #514d47;color:#eee;padding:8px 10px;cursor:pointer;font:inherit;font-size:11px;letter-spacing:.06em}
+.section-manager-item button:hover{border-color:#c99578}
+.section-manager-item .section-remove{color:#e2a19a}
+@media(max-width:600px){.section-manager-item{grid-template-columns:auto 1fr auto}.section-manager-item .section-remove{grid-column:2;justify-self:start}}
+
+.custom-content-section{padding-top:clamp(64px,9vw,130px);padding-bottom:clamp(64px,9vw,130px);border-top:1px solid rgba(255,255,255,.12)}
+.custom-content-section h2{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.8rem);font-weight:500;line-height:1.05;margin:18px 0}
+.custom-content-section p{max-width:720px;line-height:1.9;color:#c9c5bd}
