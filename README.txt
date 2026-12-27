@@ -23,3 +23,4 @@ SECURITY / CONFIGURATION
 - Replace sample Unsplash photos with Vismaya's own portfolio images and licensed video links.
 - Add the real WhatsApp number, Instagram username and email in /admin.
 - The current portfolio items are sample content and should be replaced before launch.
+Admin configuration update
