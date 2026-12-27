@@ -54,3 +54,41 @@ img{height:auto!important;max-width:100%;object-fit:contain!important}
 .admin-top>a:first-child{display:inline-flex;align-items:center}
 .admin-top img{display:block;width:112px!important;height:auto!important;max-height:44px;object-fit:contain!important;object-position:left center}
 @media(max-width:760px){.brand-logo{width:100px!important;height:auto!important;max-height:40px}.footer-brand .brand-logo{width:88px!important;height:auto!important;max-height:34px}.admin-top img{width:100px!important;height:auto!important;max-height:40px}}
+
+/* FINAL IMAGE RATIO FIX — use each file's intrinsic dimensions on every page. */
+.gallery-card,
+.explore-card,
+.service-media,
+.film-media,
+.hero-visual,
+.media-item{height:auto!important;min-height:0!important;align-self:start!important;}
+.gallery-card img,
+.explore-card img,
+.service-media img,
+.film-media img,
+.hero-visual img,
+.media-item img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+.gallery,.explore-grid{align-items:start!important;grid-auto-rows:auto!important;}
+.service-media{display:grid!important;grid-template-columns:1.2fr .8fr;gap:13px;align-items:start!important;}
+.service-media .media-small{height:auto!important;}
+.media-list{align-items:start!important;grid-auto-rows:auto!important;}
+.media-item>img{background:#111110;}
+.brand-logo{width:108px!important;height:auto!important;max-height:44px!important;object-fit:contain!important;}
+.footer-brand .brand-logo{width:92px!important;max-height:38px!important;}
+.admin-top img{display:block;width:108px!important;height:auto!important;max-height:44px!important;object-fit:contain!important;}
+@media(max-width:760px){
+  .gallery-card,.explore-card,.service-media,.film-media,.hero-visual{height:auto!important;}
+  .gallery-card img,.explore-card img,.service-media img,.film-media img,.hero-visual img,.media-item img{height:auto!important;max-height:none!important;}
+  .brand-logo{width:96px!important;max-height:40px!important;}
+  .footer-brand .brand-logo{width:84px!important;max-height:34px!important;}
+  .admin-top img{width:96px!important;max-height:40px!important;}
+}
