@@ -6,3 +6,6 @@ pages_build_output_dir = "."
 binding = "DB"
 database_name = "vismaya-content"
 database_id = "0b1aa258-c96c-4127-8ad3-56945e2097dd"
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "vismaya-media"
