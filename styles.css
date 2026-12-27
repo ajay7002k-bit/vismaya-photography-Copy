@@ -33,3 +33,24 @@
 .custom-content-section{padding-top:clamp(64px,9vw,130px);padding-bottom:clamp(64px,9vw,130px);border-top:1px solid rgba(255,255,255,.12)}
 .custom-content-section h2{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.8rem);font-weight:500;line-height:1.05;margin:18px 0}
 .custom-content-section p{max-width:720px;line-height:1.9;color:#c9c5bd}
+
+.media-bulk-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:22px 0 10px;padding:13px;border:1px solid #383631;background:#171614}.media-select-all,.media-select{display:flex;align-items:center;gap:9px;color:#eeeae2;font:700 10px 'DM Sans';letter-spacing:1px}.media-select input,.media-select-all input{accent-color:#c28a70;width:17px;height:17px}.media-select{padding:10px 12px 0}.media-item{position:relative}.media-item-info .media-item-actions{margin-top:3px}.media-item .media-delete{color:#f0b6a8;border-color:#75483f}
+
+.service-feature.has-no-media{grid-template-columns:1fr}.service-feature.has-no-media .service-copy{max-width:760px}.service-media.is-empty{display:none}
+
+/* Preserve every source image's original aspect ratio: no forced crop or stretch. */
+img{height:auto!important;max-width:100%;object-fit:contain!important}
+.hero-visual{height:auto!important;min-height:0}
+.hero-visual>img,.gallery-card img,.service-media>img,.film-media>img,.explore-card img,.media-item>img{display:block;width:100%;height:auto!important;object-fit:contain!important}
+.service-media,.film-media{height:auto!important;min-height:0;align-items:start}
+.service-media .media-small{height:auto!important}
+.gallery-card.tall img,.gallery-card.offset img,.gallery-card.wide img,.gallery-card.portrait img{height:auto!important}
+.explore-card img{height:auto!important}
+.media-item>img{height:auto!important;max-height:260px;object-fit:contain!important;background:#0b0b0a}
+
+/* Compact logo sizing on the public website and admin panel; preserve logo proportions. */
+.brand-logo{width:112px!important;height:auto!important;max-height:44px;object-fit:contain!important;object-position:left center}
+.footer-brand .brand-logo{width:96px!important;height:auto!important;max-height:38px}
+.admin-top>a:first-child{display:inline-flex;align-items:center}
+.admin-top img{display:block;width:112px!important;height:auto!important;max-height:44px;object-fit:contain!important;object-position:left center}
+@media(max-width:760px){.brand-logo{width:100px!important;height:auto!important;max-height:40px}.footer-brand .brand-logo{width:88px!important;height:auto!important;max-height:34px}.admin-top img{width:100px!important;height:auto!important;max-height:40px}}

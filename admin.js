@@ -37,23 +37,53 @@ const mediaList=document.getElementById('media-list');
 function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
 async function loadMedia(){
   mediaList.innerHTML='<p class="admin-sub">Loading portfolio…</p>';
-  try{const data=await api('/api/media');if(!data.items.length){mediaList.innerHTML='<p class="admin-sub">No uploaded photos yet. Upload your first portfolio images above.</p>';return;}
-    mediaList.innerHTML=data.items.map(item=>`<article class="media-item"><img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt)}"><div class="media-item-info"><strong>${escapeHtml(item.title||item.alt||'Portfolio photo')}</strong><span>${escapeHtml(item.category)}</span><div class="media-item-actions"><button class="admin-btn secondary media-edit" type="button" data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.title||item.alt||'')}" data-category="${escapeHtml(item.category)}">EDIT</button><button class="admin-btn secondary media-delete" type="button" data-id="${escapeHtml(item.id)}">DELETE</button></div></div></article>`).join('');
+  try{
+    const data=await api('/api/media');
+    if(!data.items.length){mediaList.innerHTML='<p class="admin-sub">No photos in the gallery. Upload your first portfolio images above.</p>';updateBulkControls();return;}
+    mediaList.innerHTML=data.items.map(item=>`<article class="media-item"><label class="media-select"><input class="media-checkbox" type="checkbox" value="${escapeHtml(item.id)}" aria-label="Select ${escapeHtml(item.title||'photo')}"></label><img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt)}"><div class="media-item-info"><strong>${escapeHtml(item.title||item.alt||'Portfolio photo')}</strong><span>${escapeHtml(item.category)}${item.isLegacy?' · EXISTING WEBSITE PHOTO':' · UPLOADED PHOTO'}</span><div class="media-item-actions"><button class="admin-btn secondary media-edit" type="button" data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.title||item.alt||'')}" data-category="${escapeHtml(item.category)}">EDIT</button><button class="admin-btn secondary media-delete" type="button" data-id="${escapeHtml(item.id)}">DELETE</button></div></div></article>`).join('');
+    updateBulkControls();
   }catch(error){mediaList.innerHTML=`<p class="admin-status">${escapeHtml(error.message)}</p>`;}
 }
+function updateBulkControls(){
+  const boxes=[...mediaList.querySelectorAll('.media-checkbox')];
+  const selected=boxes.filter(box=>box.checked).length;
+  const button=document.getElementById('delete-selected');
+  if(button){button.disabled=!selected;button.textContent=selected?`DELETE SELECTED (${selected})`:'DELETE SELECTED';}
+  const all=document.getElementById('media-select-all');
+  if(all){all.checked=boxes.length>0&&selected===boxes.length;all.indeterminate=selected>0&&selected<boxes.length;}
+}
+mediaList.addEventListener('change',event=>{if(event.target.matches('.media-checkbox'))updateBulkControls();});
+document.getElementById('media-select-all')?.addEventListener('change',event=>{mediaList.querySelectorAll('.media-checkbox').forEach(box=>box.checked=event.target.checked);updateBulkControls();});
+document.getElementById('delete-selected')?.addEventListener('click',async()=>{
+  const ids=[...mediaList.querySelectorAll('.media-checkbox:checked')].map(box=>box.value);
+  if(!ids.length)return;
+  if(!confirm(`Permanently delete ${ids.length} selected photo(s) from the website gallery?`))return;
+  const button=document.getElementById('delete-selected');button.disabled=true;button.textContent='DELETING…';
+  try{const result=await api('/api/media',{method:'DELETE',body:JSON.stringify({ids})});document.getElementById('media-status').textContent=`Deleted ${result.deleted} photo(s).`;await loadMedia();}
+  catch(error){alert(error.message);updateBulkControls();}
+});
 mediaForm.addEventListener('submit',async event=>{
   event.preventDefault();const status=document.getElementById('media-status');const files=document.getElementById('media-files').files;
   if(!files.length){status.textContent='Choose one or more photos first.';return;}
-  const form=new FormData();for(const file of files)form.append('files',file);form.append('title',document.getElementById('media-title').value);form.append('category',document.getElementById('media-category').value);
-  status.textContent=`Uploading ${files.length} photo(s)…`;
-  try{const result=await api('/api/media',{method:'POST',body:form});status.textContent=`Uploaded ${result.items.length} photo(s) successfully.`;mediaForm.reset();await loadMedia();}
-  catch(error){status.textContent=error.message;}
+  const allowed=['image/jpeg','image/png','image/webp','image/gif','image/avif'];
+  const invalid=Array.from(files).find(file=>!allowed.includes(file.type)||!file.size||file.size>10*1024*1024);
+  if(invalid){status.textContent=`${invalid.name}: use JPG, PNG, WEBP, GIF or AVIF under 10 MB.`;return;}
+  const title=document.getElementById('media-title').value;const category=document.getElementById('media-category').value;let uploaded=0;
+  try{
+    // Smaller batches reduce request-size failures when selecting many large photos.
+    for(let start=0;start<files.length;start+=3){
+      const form=new FormData();for(const file of Array.from(files).slice(start,start+3))form.append('files',file);form.append('title',title);form.append('category',category);
+      status.textContent=`Uploading ${Math.min(start+3,files.length)} of ${files.length} photo(s)…`;
+      const result=await api('/api/media',{method:'POST',body:form});uploaded+=result.items.length;
+    }
+    status.textContent=`Uploaded ${uploaded} photo(s) successfully.`;mediaForm.reset();await loadMedia();
+  }catch(error){status.textContent=`Uploaded ${uploaded} photo(s). ${error.message} Select the remaining photos and try again.`;await loadMedia();}
 });
 mediaList.addEventListener('click',async event=>{
   const editButton=event.target.closest('.media-edit');
   if(editButton){
     const title=prompt('Photo title:',editButton.dataset.title||'');if(title===null)return;
-    const current=editButton.dataset.category||'wedding';const category=prompt('Category: wedding, prewedding, films, events, portraits',current);if(category===null)return;
+    const current=editButton.dataset.category||'wedding';const category=prompt('Category: homepage, wedding, prewedding, films, events, portraits',current);if(category===null)return;
     try{await api('/api/media',{method:'PATCH',body:JSON.stringify({id:editButton.dataset.id,title,category})});await loadMedia();}
     catch(error){alert(error.message);}
     return;
@@ -61,7 +91,7 @@ mediaList.addEventListener('click',async event=>{
   const button=event.target.closest('.media-delete');if(!button)return;
   if(!confirm('Delete this photo from the website gallery?'))return;
   button.disabled=true;button.textContent='DELETING…';
-  try{await api('/api/media',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:button.dataset.id})});await loadMedia();}
+  try{await api('/api/media',{method:'DELETE',body:JSON.stringify({id:button.dataset.id})});await loadMedia();}
   catch(error){button.disabled=false;button.textContent='DELETE';alert(error.message);}
 });
 check();

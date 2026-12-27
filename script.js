@@ -63,10 +63,23 @@ function applySectionManager(items){
   }catch(error){console.info('Using default website content');}
   try{
     const response=await fetch('/api/media');if(!response.ok)return;
-    const {items=[]}=await response.json();if(!items.length)return;
+    const {items=[]}=await response.json();
+    const hero=items.find(item=>item.category==='homepage');
+    const heroImage=document.querySelector('.hero-visual > img');
+    if(hero&&heroImage)heroImage.src=hero.url;
+    const portfolioItems=items.filter(item=>item.category!=='homepage');
+    const labels={wedding:'WEDDING PHOTOGRAPHY',prewedding:'PRE-WEDDING PHOTOGRAPHY',films:'CINEMATIC FILMS',events:'EVENT PHOTOGRAPHY',portraits:'PORTRAIT PHOTOGRAPHY'};
     const homeGallery=document.getElementById('portfolio-gallery');
-    if(homeGallery){homeGallery.innerHTML=items.map((item,index)=>`<article class="gallery-card ${index%4===0?'tall':index%4===1?'offset':index%4===2?'wide':'portrait'}"><img loading="lazy" src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt||item.title||'Vismaya Photography portfolio')}"><div class="gallery-caption"><span>${escapeHtml(item.category||'STORY').replace(/-/g,' ').toUpperCase()}</span><b>${escapeHtml(item.title||'A Vismaya story')}</b></div></article>`).join('');}
+    if(homeGallery){homeGallery.innerHTML=portfolioItems.map((item,index)=>`<article class="gallery-card ${index%4===0?'tall':index%4===1?'offset':index%4===2?'wide':'portrait'}"><img loading="lazy" src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt||item.title||'Vismaya Photography portfolio')}"><div class="gallery-caption"><span>${String(index+1).padStart(2,'0')} — ${escapeHtml(labels[item.category]||'STORY')}</span><b>${escapeHtml(item.title||'A Vismaya story')}</b></div></article>`).join('');}
     const exploreGallery=document.getElementById('explore-gallery');
-    if(exploreGallery){exploreGallery.innerHTML=items.map(item=>`<article class="explore-card" data-category="${escapeHtml(item.category)}"><img loading="lazy" src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt||item.title||'Vismaya Photography portfolio')}"><div><span>${escapeHtml(item.category||'STORY').replace(/-/g,' ').toUpperCase()}</span><h2>${escapeHtml(item.title||'A Vismaya story')}</h2></div></article>`).join('');}
+    if(exploreGallery){exploreGallery.innerHTML=portfolioItems.map(item=>`<article class="explore-card" data-category="${escapeHtml(item.category)}"><img loading="lazy" src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt||item.title||'Vismaya Photography portfolio')}"><div><span>${escapeHtml(labels[item.category]||'STORY')}</span><h2>${escapeHtml(item.title||'A Vismaya story')}</h2></div></article>`).join('');}
+    for(const category of ['wedding','prewedding','films','events','portraits']){
+      const section=document.querySelector(`#${category} .service-media`);
+      const feature=document.getElementById(category);
+      if(!section||!feature)continue;
+      const group=portfolioItems.filter(item=>item.category===category);
+      if(group.length){section.classList.remove('is-empty');feature.classList.remove('has-no-media');section.innerHTML=group.slice(0,3).map((item,index)=>`<img ${index?'class="media-small"':''} loading="lazy" src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt||item.title||'Vismaya Photography')}">`).join('');}
+      else{section.innerHTML='';section.classList.add('is-empty');feature.classList.add('has-no-media');}
+    }
   }catch(error){console.info('Using sample portfolio images');}
 })();
