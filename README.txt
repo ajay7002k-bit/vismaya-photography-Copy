@@ -45,3 +45,26 @@ DECEMBER 2026 PORTFOLIO UPDATE
 - The first /api/media request runs a one-time gallery migration: removes old Unsplash starter records and seeds the bundled images while preserving owner-uploaded R2 photos.
 - Admin categories include Homepage hero, Wedding, Pre-wedding, Cinematic films, Events and Portraits.
 - After deploying this ZIP to Cloudflare Pages, confirm the existing D1 and R2 bindings and admin secret remain configured.
+
+
+DECEMBER 28, 2026 — REDESIGN UPDATE
+- Rebuilt the homepage around weddings first, with a photography-led hero, featured work, service list, package comparison and date-check enquiry form.
+- Added Work, Weddings, About and individual portfolio preview pages. Portfolio cards now open their own preview page.
+- Renamed the three existing package options by their supplied coverage differences: Wedding Essentials, Wedding Signature and Wedding Complete. Prices remain unpublished; the enquiry form collects an approximate budget.
+- Added photographer/team name, base city, travel range and languages to the Admin profile fields. These are blank by default and are not invented.
+- Added a WhatsApp enquiry form that opens a prefilled message only when a valid WhatsApp number is configured in Admin.
+- Kept the compact logo and original image aspect ratios on public pages and Admin previews.
+- Updated the old saved homepage copy to the new approved structural copy on first load while preserving package/contact values.
+
+CONTENT REQUIRED BEFORE FINAL SIGN-OFF
+1. Enter photographer/team name, home base city, travel range and languages in /admin.
+2. Confirm the public WhatsApp number, email and Instagram handle in /admin. The current WhatsApp number is blank; the enquiry form will explain that until it is configured.
+3. Supply clean original photographs (not collages with titles/logos baked in) for the hero and each story. The current bundled portfolio assets include designed collage artwork, so this build labels them as selected portfolio frames rather than claiming they are clean full galleries.
+4. Supply 15–30 approved photographs per real wedding story, couple/client names and venue/city where permission exists, plus story descriptions and film embeds. Current source files do not contain enough individual images to build these galleries honestly.
+5. Confirm package names, exact coverage, delivery timelines and whether to publish starting prices or keep budget qualification. Existing package inclusions are preserved from the current site data.
+6. Add permissioned testimonials only when supplied. No testimonials, awards, wedding counts or location claims have been invented.
+
+DEPLOYMENT
+- Replace the current GitHub repository contents with this ZIP and commit.
+- Keep existing Cloudflare Pages D1 binding DB, R2 binding MEDIA, and ADMIN_SESSION_SECRET / ADMIN_PASSWORD secrets.
+- After deployment, open /admin, add the real profile/contact facts, then test an enquiry on mobile and desktop.

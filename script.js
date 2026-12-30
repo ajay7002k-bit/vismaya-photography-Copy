@@ -14,6 +14,7 @@ function setupFilters(){
   }));
 }
 setupFilters();
+const requestedFilter=new URLSearchParams(location.search).get('filter');if(requestedFilter){const filterButton=document.querySelector(`.filter[data-filter=\"${requestedFilter}\"]`);if(filterButton)filterButton.click();}
 
 function applySectionManager(items){
   if(!Array.isArray(items)||!items.length)return;
@@ -45,7 +46,7 @@ function applySectionManager(items){
       applySectionManager(data.sectionManager);
       const set=(id,value)=>{const element=document.getElementById(id);if(element&&typeof value==='string'&&value.trim())element.textContent=value;};
       set('hero-intro',data.heroIntro);set('hero-title',data.heroTitle);set('about-copy',data.aboutCopy);set('about-detail',data.aboutDetail);set('services-intro',data.servicesIntro);set('contact-intro',data.contactIntro);
-      set('about-heading',data.aboutHeading);set('services-heading',data.servicesHeading);set('contact-heading',data.contactHeading);
+      set('about-heading',data.aboutHeading);set('services-heading',data.servicesHeading);set('contact-heading',data.contactHeading);const locationLine=document.getElementById('hero-location');if(locationLine&&data.baseCity){locationLine.hidden=false;locationLine.textContent='BASED IN '+data.baseCity+(data.travelRange?' · '+data.travelRange:'');}
       for(const key of ['wedding','prewedding','films','events','portraits'])set('service-'+key,data['service_'+key]);
       const packageList=document.getElementById('wedding-package-list');
       if(packageList){
@@ -54,11 +55,11 @@ function applySectionManager(items){
           {n:'02',sections:[['Devara Karya',data.package2Devara],['Wedding',data.package2Wedding],['Delivery',data.package2Delivery],['Complimentary',data.package2Complimentary]]},
           {n:'03',sections:[['Groom & Bride',data.package3GroomBride],['Mehendi',data.package3Mehendi],['Wedding',data.package3Wedding],['Delivery',data.package3Delivery],['Complimentary',data.package3Complimentary]]}
         ];
-        packageList.innerHTML=groups.map((pkg,index)=>`<article class="package-card ${index===2?'package-featured':''}"><div class="package-top"><span>PACKAGE ${pkg.n}</span><strong>PRICING ON REQUEST</strong></div>${pkg.sections.filter(section=>String(section[1]||'').trim()).map(section=>`<div class="package-group"><h3>${escapeHtml(section[0])}</h3><ul>${String(section[1]).split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>`<li>${escapeHtml(line)}</li>`).join('')}</ul></div>`).join('')}<a class="package-enquire" href="#contact">CONTACT FOR BEST PRICE ↗</a></article>`).join('');
+        packageList.innerHTML=groups.map((pkg,index)=>{const names=['Wedding Essentials','Wedding Signature','Wedding Complete'];const best=['Devara Karya and wedding-day coverage.','Wedding coverage with added drone coverage.','Groom & Bride, Mehendi and wedding coverage.'];return `<article class="package-card ${index===1?'package-featured':''}"><div class="package-top"><span>0${index+1} / ${['ESSENTIAL','SIGNATURE','COMPLETE'][index]}</span><h3>${names[index]}</h3><p><strong class=\"best-for-label\">BEST FOR</strong> ${best[index]}</p><strong>PRICE ON REQUEST</strong></div>${pkg.sections.filter(section=>String(section[1]||'').trim()).map(section=>`<div class="package-group"><h4>${escapeHtml(section[0])}</h4><ul>${String(section[1]).split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>`<li>${escapeHtml(line)}</li>`).join('')}</ul></div>`).join('')}<a class="package-enquire" href="#contact">CHECK YOUR DATE ↗</a></article>`}).join('');
       }
       if(data.whatsapp){const element=document.getElementById('whatsapp-link');if(element)element.href='https://wa.me/'+data.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent('Hello Vismaya Photography, I would like to enquire about a booking.');}
-      if(data.instagram){const element=document.getElementById('instagram-link');if(element){element.href='https://instagram.com/'+data.instagram.replace(/^@/,'');element.textContent='@'+data.instagram.replace(/^@/,'')+' ↗';}}
-      if(data.email){const element=document.getElementById('email-link');if(element){element.href='mailto:'+data.email;element.textContent=data.email+' ↗';}}
+      {const element=document.getElementById('instagram-link');const row=element?.closest('.contact-meta');if(data.instagram&&element){element.href='https://instagram.com/'+data.instagram.replace(/^@/,'');element.textContent='@'+data.instagram.replace(/^@/,'')+' ↗';}else if(row)row.hidden=true;}
+      {const element=document.getElementById('email-link');const row=element?.closest('.contact-meta');if(data.email&&element){element.href='mailto:'+data.email;element.textContent=data.email+' ↗';}else if(row)row.hidden=true;}
     }
   }catch(error){console.info('Using default website content');}
   try{
@@ -70,9 +71,9 @@ function applySectionManager(items){
     const portfolioItems=items.filter(item=>item.category!=='homepage');
     const labels={wedding:'WEDDING PHOTOGRAPHY',prewedding:'PRE-WEDDING PHOTOGRAPHY',films:'CINEMATIC FILMS',events:'EVENT PHOTOGRAPHY',portraits:'PORTRAIT PHOTOGRAPHY'};
     const homeGallery=document.getElementById('portfolio-gallery');
-    if(homeGallery){homeGallery.innerHTML=portfolioItems.map((item,index)=>`<article class="gallery-card ${index%4===0?'tall':index%4===1?'offset':index%4===2?'wide':'portrait'}"><img loading="lazy" src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt||item.title||'Vismaya Photography portfolio')}"><div class="gallery-caption"><span>${String(index+1).padStart(2,'0')} — ${escapeHtml(labels[item.category]||'STORY')}</span><b>${escapeHtml(item.title||'A Vismaya story')}</b></div></article>`).join('');}
+    if(homeGallery){homeGallery.innerHTML=portfolioItems.map((item,index)=>`<article class="gallery-card"><a href="story.html?image=${encodeURIComponent(item.url)}&title=${encodeURIComponent(item.title||'A Vismaya story')}&category=${encodeURIComponent(labels[item.category]||'Selected frame')}"><img loading="lazy" src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt||item.title||'Vismaya Photography portfolio')}"><div class="gallery-caption"><span>${escapeHtml(labels[item.category]||'STORY')}</span><b>${escapeHtml(item.title||'A Vismaya story')} ↗</b></div></a></article>`).join('');}
     const exploreGallery=document.getElementById('explore-gallery');
-    if(exploreGallery){exploreGallery.innerHTML=portfolioItems.map(item=>`<article class="explore-card" data-category="${escapeHtml(item.category)}"><img loading="lazy" src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt||item.title||'Vismaya Photography portfolio')}"><div><span>${escapeHtml(labels[item.category]||'STORY')}</span><h2>${escapeHtml(item.title||'A Vismaya story')}</h2></div></article>`).join('');}
+    if(exploreGallery){exploreGallery.innerHTML=portfolioItems.map(item=>`<article class="explore-card" data-category="${escapeHtml(item.category)}"><a href="story.html?image=${encodeURIComponent(item.url)}&title=${encodeURIComponent(item.title||'A Vismaya story')}&category=${encodeURIComponent(labels[item.category]||'Selected frame')}"><img loading="lazy" src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt||item.title||'Vismaya Photography portfolio')}"><div><span>${escapeHtml(labels[item.category]||'STORY')}</span><h2>${escapeHtml(item.title||'A Vismaya story')} ↗</h2></div></a></article>`).join('');}
     for(const category of ['wedding','prewedding','films','events','portraits']){
       const section=document.querySelector(`#${category} .service-media`);
       const feature=document.getElementById(category);
@@ -83,3 +84,6 @@ function applySectionManager(items){
     }
   }catch(error){console.info('Using sample portfolio images');}
 })();
+
+// Enquiry form: prepares a WhatsApp message only after the visitor submits.
+(async()=>{const form=document.getElementById('enquiry-form');if(!form)return;let whatsapp='';try{const r=await fetch('/api/content');if(r.ok){const d=await r.json();whatsapp=String(d.whatsapp||'').replace(/\D/g,'');}}catch{}form.addEventListener('submit',event=>{event.preventDefault();const status=document.getElementById('form-status');if(!whatsapp){status.textContent='WhatsApp number is not configured yet. Please ask the website owner to add it in Admin before accepting enquiries.';return;}const data=Object.fromEntries(new FormData(form).entries());const lines=['Hello Vismaya Photography, I would like to enquire about a booking.','Name: '+data.name,'Phone: '+data.phone,'Date: '+(data.date||'Not decided'),'City / venue: '+data.city,'Celebration: '+data.event,'Package: '+data.package,'Estimated budget: '+(data.budget||'Not specified'),'Message: '+(data.message||'—')];window.open('https://wa.me/'+whatsapp+'?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');status.textContent='WhatsApp is opening with your enquiry details. Review and send the message there.';});})();

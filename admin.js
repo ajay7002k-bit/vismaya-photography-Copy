@@ -12,6 +12,8 @@ async function api(url,options={}){
   return data;
 }
 function showEditor(data){
+  for(const key of ['teamName','baseCity','travelRange','languages']){const field=contentForm?.elements?.namedItem(key);if(field)field.value=data[key]||'';}
+
   sectionManager=Array.isArray(data.sectionManager)?data.sectionManager:defaultSections();renderSectionManager();
   loginPanel.classList.add('admin-hidden');editor.classList.remove('admin-hidden');
   for(const [key,value] of Object.entries(data)){const field=contentForm.elements.namedItem(key);if(field)field.value=value||'';}
@@ -97,9 +99,9 @@ mediaList.addEventListener('click',async event=>{
 check();
 
 function defaultSections(){return [
- {id:'hero',label:'Homepage hero',visible:true},{id:'about',label:'About / introduction',visible:true},
- {id:'work',label:'Portfolio journal',visible:true},{id:'quote',label:'Quote band',visible:true},
- {id:'services',label:'Services',visible:true},{id:'packages',label:'Wedding packages',visible:true},
+ {id:'hero',label:'Homepage hero',visible:true},{id:'proof',label:'Proof strip',visible:true},{id:'about',label:'Approach',visible:true},
+ {id:'work',label:'Featured work',visible:true},{id:'quote',label:'Wedding approach',visible:true},
+ {id:'services',label:'Services',visible:true},{id:'about-preview',label:'About preview',visible:true},{id:'packages',label:'Wedding packages',visible:true},
  {id:'contact',label:'Contact',visible:true}
 ];}
 const sectionList=document.getElementById('section-list');
