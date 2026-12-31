@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vismayaphotography.in/sitemap.xml
+
+# Keep the admin dashboard out of search results
+Disallow: /admin
+Disallow: /api/
